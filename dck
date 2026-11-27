@@ -1,0 +1,27 @@
+# Use the official lightweight nginx web server image
+FROM nginx:alpine
+
+# Copy index.html into nginx's default web root directory
+COPY index.html /usr/share/nginx/html/index.html
+
+# Expose port 80 inside the container
+EXPOSE 80
+
+# Start nginx in the foreground
+CMD ["nginx", "-g", "daemon off;"]
+
+  ==============================================
+  # Use a slim Python 3 runtime image
+FROM python:3.12-slim
+
+# Set working directory
+WORKDIR /app
+
+# Copy the Python script
+COPY app.py .
+
+# Execute the script
+CMD ["python", "app.py"]
+  ===============================
+  docker build -t python-demo:v1 .
+docker run --name python-container python-demo:v1
