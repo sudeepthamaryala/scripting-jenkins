@@ -1,0 +1,47 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                // Replace with your Maven web project's GitHub URL and branch (main or master)
+                git branch: 'main', url: 'https://github.com/sudeepthamaryala/YourMavenWebApp.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                bat 'mvn clean compile'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'mvn test'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                // Generates target/<artifactId>.war
+                bat 'mvn package'
+            }
+        }
+
+        stage('Deploy to Tomcat') {
+            steps {
+                // Copies the generated .war file into Tomcat's webapps folder
+                bat 'copy /Y target\\*.war "C:\\Program Files\\Apache Software Foundation\\Tomcat 9.0\\webapps\\"'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Web application built and deployed to Tomcat!'
+        }
+        failure {
+            echo 'Pipeline failed. Check Console Output.'
+        }
+    }
+}
