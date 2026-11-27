@@ -1,0 +1,28 @@
+minikube start --driver=docker
+minikube dashboard
+kubectl create deployment hello-web --image=nginx
+kubectl get pods
+kubectl expose deployment hello-web --type=NodePort --port=80
+minikube service hello-web
+=========================================
+maven-java-app on minikube
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+mvn clean package
+docker build -t my-java-app:v1 .
+minikube image load my-java-app:v1
+minikube image ls
+kubectl create deployment my-java-app --image=my-java-app:v1
+kubectl expose deployment my-java-app --type=NodePort --port=8080
+minikube service my-java-app
+======================================
+maven-web on kube
+FROM tomcat:9.0-jdk21-temurin
+COPY target/*.war /usr/local/tomcat/webapps/ROOT.war
+EXPOSE 8080
+CMD ["catalina.sh", "run"]
+
